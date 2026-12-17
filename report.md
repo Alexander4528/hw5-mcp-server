@@ -4,11 +4,64 @@
 
 ## 4. Готовый инструмент на localhost
 
-- `initialize`: моя команда и ответ
-- `notifications/initialized`: моя команда и HTTP-статус
-- `tools/list`: моя команда и ответ
-- `tools/call`: моя команда и ответ
+- `initialize`: 
+```powershell
+curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {\"protocolVersion\": \"2025-11-25\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"curl-client\", \"version\": \"1.0\"}}}'
+```
+ответ: 
+```http
+HTTP/1.1 200 OK
+date: Thu, 17 Dec 2026 15:46:54 GMT
+server: uvicorn
+content-type: application/json
+content-length: 275
+
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"protocolVersion":"2025-11-25","serverInfo":{"name":"Клубное расписание","version":"0.1.0"}}}
+```
+
+- `notifications/initialized`: 
+```powershell
+curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"}'
+```
+ответ: 
+```http
+HTTP/1.1 202 Accepted
+date: Thu, 17 Dec 2026 15:49:17 GMT
+server: uvicorn
+content-type: application/json
+content-length: 0
+```
+- `tools/list`: 
+```powershell
+curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\", \"params\": {}}'
+```
+ответ: 
+```http
+HTTP/1.1 200 OK
+date: Thu, 17 Dec 2026 15:49:44 GMT
+server: uvicorn
+content-type: application/json
+content-length: 334
+
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"description":"Проверить связь с сервером","inputSchema":{"properties":{},"type":"object","title":"pingArguments"},"name":"ping","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"pingOutput"}}]}}
+```
+
+- `tools/call`: 
+```powershell
+curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"ping\", \"arguments\": {}}}'
+
+ответ: 
+```http
+HTTP/1.1 200 OK
+date: Thu, 17 Dec 2026 15:51:49 GMT
+server: uvicorn
+content-type: application/json
+content-length: 131
+
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"pong","type":"text"}],"isError":false,"structuredContent":{"result":"pong"}}}
+
 - На что я посмотрел в `inputSchema`, чтобы выбрать аргументы:
+Я посмотрел на поля `type`, `properties` и наличие списка `required`внутри `inputSchema` у инструмента `ping` (`{"properties": {}, "type": "object", "title": "pingArguments"}). Так как `properties` пустой и обязательных параметров (`required`) нет, инструмент не принимает аргументов, поэтому при вызове `tools/call` в `"arguments"` был передан пустой объект `{}`.
 
 ## 6. Поиск аудитории на localhost
 
