@@ -63,6 +63,7 @@ content-length: 131
 - На что я посмотрел в `inputSchema`, чтобы выбрать аргументы:
 Я посмотрел на поля `type`, `properties` и наличие списка `required`внутри `inputSchema` у инструмента `ping` (`{"properties": {}, "type": "object", "title": "pingArguments"}). Так как `properties` пустой и обязательных параметров (`required`) нет, инструмент не принимает аргументов, поэтому при вызове `tools/call` в `"arguments"` был передан пустой объект `{}`.
 
+```
 ## 6. Поиск аудитории на localhost
 
 - Вывод тестов:
