@@ -67,8 +67,64 @@ content-length: 131
 ## 6. Поиск аудитории на localhost
 
 - Вывод тестов:
+```text
+test_all_clubs (test_lookup.LookupTests.test_all_clubs) ... ok
+test_lookup_is_case_sensitive (test_lookup.LookupTests.test_lookup_is_case_sensitive) ... ok
+test_unknown_club (test_lookup.LookupTests.test_unknown_club) ... ok
+test_ping (test_ping.PingTests.test_ping) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+```
+
 - Список инструментов после регистрации поиска:
+```powershell
+curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\", \"params\": {}}'
+```
+Ответ:
+```http
+HTTP/1.1 200 OK
+date: Thu, 17 Dec 2026 16:27:19 GMT
+server: uvicorn
+content-type: application/json
+content-length: 767
+
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"description":"Проверить связь с сервером","inputSchema":{"properties":{},"type":"object","title":"pingArguments"},"name":"ping","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"pingOutput"}},{"description":"Найти аудиторию клуба по точному идентификатору","inputSchema":{"properties":{"club_id":{"title":"Club Id","type":"string"}},"required":["club_id"],"type":"object","title":"lookup_club_roomArguments"},"name":"lookup_club_room","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"lookup_club_roomOutput"}}]}}
+```
+
 - Мои вызовы для `orbit` и `ORBIT` и оба результата:
+1. Вызов для `orbit`:
+```powershell
+curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"lookup_club_room\", \"arguments\": {\"club_id\": \"orbit\"}}}'
+```
+Ответ:
+```http
+HTTP/1.1 200 OK
+date: Thu, 17 Dec 2026 16:30:17 GMT
+server: uvicorn
+content-type: application/json
+content-length: 135
+
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Б-204","type":"text"}],"isError":false,"structuredContent":{"result":"Б-204"}}}
+```
+
+2. Вызов для `ORBIT`:
+```powershell
+curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"lookup_club_room\", \"arguments\": {\"club_id\": \"ORBIT\"}}}'
+```
+
+Ответ:
+```http
+HTTP/1.1 200 OK
+date: Thu, 17 Dec 2026 16:31:00 GMT
+server: uvicorn
+content-type: application/json
+content-length: 175
+
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Клуб не найден","type":"text"}],"isError":false,"structuredContent":{"result":"Клуб не найден"}}}
+```
 
 ## 8. Контейнер на ВМ
 
