@@ -59,7 +59,9 @@ content-type: application/json
 content-length: 131
 
 {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"pong","type":"text"}],"isError":false,"structuredContent":{"result":"pong"}}}
+```
 
+```
 - На что я посмотрел в `inputSchema`, чтобы выбрать аргументы:
 Я посмотрел на поля `type`, `properties` и наличие списка `required`внутри `inputSchema` у инструмента `ping` (`{"properties": {}, "type": "object", "title": "pingArguments"}). Так как `properties` пустой и обязательных параметров (`required`) нет, инструмент не принимает аргументов, поэтому при вызове `tools/call` в `"arguments"` был передан пустой объект `{}`.
 ```
