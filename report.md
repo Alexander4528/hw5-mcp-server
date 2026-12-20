@@ -62,10 +62,10 @@ content-length: 131
 {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"pong","type":"text"}],"isError":false,"structuredContent":{"result":"pong"}}}
 ```
 
-```
+
 - На что я посмотрел в `inputSchema`, чтобы выбрать аргументы:
-Я посмотрел на поля `type`, `properties` и наличие списка `required`внутри `inputSchema` у инструмента `ping` (`{"properties": {}, "type": "object", "title": "pingArguments"}). Так как `properties` пустой и обязательных параметров (`required`) нет, инструмент не принимает аргументов, поэтому при вызове `tools/call` в `"arguments"` был передан пустой объект `{}`.
-```
+Я посмотрел на поля `type`, `properties` и наличие списка `required`внутри `inputSchema` у инструмента `ping` (`{"properties": {}, "type": "object", "title": "pingArguments"}`). Так как `properties` пустой и обязательных параметров (`required`) нет, инструмент не принимает аргументов, поэтому при вызове `tools/call` в `"arguments"` был передан пустой объект `{}`.
+
 
 ## 6. Поиск аудитории на localhost
 
@@ -135,6 +135,19 @@ content-length: 175
 ```powershell
 docker build -t mcp-clubs .
 docker run -d --name mcp-server -p 127.0.0.1:8000:8000 mcp-clubs
+```
+
+- Мой `Dockerfile`:
+```dockerfile
+FROM python:3.14-slim
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY server.py tools.py schedule.json ./
+
+CMD ["python", "server.py", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 - Вывод одного сеанса на ВМ: `docker ps`, список инструментов и вызов поиска с результатом:
