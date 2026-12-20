@@ -62,8 +62,8 @@ content-length: 131
 
 - На что я посмотрел в `inputSchema`, чтобы выбрать аргументы:
 Я посмотрел на поля `type`, `properties` и наличие списка `required`внутри `inputSchema` у инструмента `ping` (`{"properties": {}, "type": "object", "title": "pingArguments"}). Так как `properties` пустой и обязательных параметров (`required`) нет, инструмент не принимает аргументов, поэтому при вызове `tools/call` в `"arguments"` был передан пустой объект `{}`.
-
 ```
+
 ## 6. Поиск аудитории на localhost
 
 - Вывод тестов:
@@ -128,8 +128,36 @@ content-length: 175
 
 ## 8. Контейнер на ВМ
 
-- Мои команды сборки и запуска:
+- Мои команды сборки и запуска (локально в Docker Desktop):
+```powershell
+docker build -t mcp-clubs .
+docker run -d --name mcp-server -p 127.0.0.1:8000:8000 mcp-clubs
+```
+
 - Вывод одного сеанса на ВМ: `docker ps`, список инструментов и вызов поиска с результатом:
+```powershell
+PS C:\Users\0\mcp_server\starter> docker ps
+CONTAINER ID   IMAGE       COMMAND                  CREATED         STATUS         PORTS                      NAMES
+fa17dd6d1cc2   mcp-clubs   "python server.py --…"   4 minutes ago   Up 4 minutes   127.0.0.1:8000->8000/tcp   mcp-server
+
+PS C:\Users\0\mcp_server\starter> curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\", \"params\": {}}'
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 07:59:45 GMT
+server: uvicorn
+content-type: application/json
+content-length: 767
+
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"description":"Проверить связь с сервером","inputSchema":{"properties":{},"type":"object","title":"pingArguments"},"name":"ping","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"pingOutput"}},{"description":"Найти аудиторию клуба по точному идентификатору","inputSchema":{"properties":{"club_id":{"title":"Club Id","type":"string"}},"required":["club_id"],"type":"object","title":"lookup_club_roomArguments"},"name":"lookup_club_room","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"lookup_club_roomOutput"}}]}}
+
+PS C:\Users\0\mcp_server\starter> curl.exe -i -X POST http://127.0.0.1:8000/mcp -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "MCP-Protocol-Version: 2025-11-25" -d '{\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"lookup_club_room\", \"arguments\": {\"club_id\": \"orbit\"}}}'
+HTTP/1.1 200 OK
+date: Sun, 20 Dec 2026 08:01:12 GMT
+server: uvicorn
+content-type: application/json
+content-length: 135
+
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Б-204","type":"text"}],"isError":false,"structuredContent":{"result":"Б-204"}}}
+``` 
 
 ## 10. Вопрос ассистенту
 
